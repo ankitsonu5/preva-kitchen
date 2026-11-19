@@ -2946,7 +2946,7 @@ textarea:focus {
 
 /* Site Info */
 .site-info-premium {
-    margin-top: 5rem;
+    /* margin-top: 5rem; */
     position: relative;
     z-index: 2;
     max-width: 1200px;
@@ -3045,8 +3045,8 @@ textarea:focus {
 
 /* --- Preva Kitchen — Newsletter (User Design Component) --- */
 .newsletter-section-outer {
-    background: #0e0c0a;
-    padding: 60px 0;
+    background: transparent;
+    padding: 30px 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -3054,33 +3054,25 @@ textarea:focus {
 
 .nl-card {
     width: 100%;
-    max-width: 680px;
+    max-width: 760px;
     margin: 0 auto;
-    background: #161310;
-    border: 1px solid #2a241a;
-    border-radius: 20px;
-    padding: 64px 56px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 22px 48px 16px;
     text-align: center;
     position: relative;
     overflow: hidden;
 }
 
 .nl-card::before {
-    content: '';
-    position: absolute;
-    top: -40%;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 70%;
-    height: 200px;
-    background: radial-gradient(ellipse at center, rgba(198, 161, 91, 0.14), transparent 70%);
-    pointer-events: none;
+    display: none;
 }
 
 .nl-eyebrow {
-    font-size: 12px;
-    letter-spacing: 0.32em;
-    text-transform: uppercase;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: none;
     font-weight: 600;
     color: #c6a15b;
     display: inline-flex;
@@ -3099,19 +3091,20 @@ textarea:focus {
 .nl-title {
     font-family: 'Cormorant Garamond', var(--font-display, serif);
     font-weight: 700;
-    font-size: clamp(34px, 5vw, 52px);
-    letter-spacing: 0.03em;
-    margin: 20px 0 14px;
+    font-size: clamp(24px, 2.05vw, 28px);
+    letter-spacing: 0;
+    line-height: 1.2;
+    margin: 8px 0 10px;
     color: #ffffff;
-    text-transform: uppercase;
+    text-transform: none;
 }
 
 .nl-sub {
-    font-size: 15px;
+    font-size: 0.86rem;
     color: #9a8f7a;
-    max-width: 420px;
-    margin: 0 auto 36px;
-    line-height: 1.6;
+    max-width: 580px;
+    margin: 0 auto 12px;
+    line-height: 1.5;
 }
 
 .nl-form-wrap {
@@ -3121,7 +3114,8 @@ textarea:focus {
 }
 
 .nl-form {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 0;
     max-width: 520px;
     margin: 0 auto;
@@ -3130,6 +3124,7 @@ textarea:focus {
 
 .nl-input-wrap {
     flex: 1;
+    min-width: 0;
     position: relative;
     display: flex;
     align-items: center;
@@ -3137,7 +3132,8 @@ textarea:focus {
 
 .nl-input {
     width: 100%;
-    height: 56px;
+    min-width: 0;
+    height: 48px;
     background: transparent;
     border: 1px solid #2a241a;
     border-right: none;
@@ -3164,8 +3160,8 @@ textarea:focus {
 }
 
 .nl-btn {
-    height: 56px;
-    padding: 0 30px;
+    height: 48px;
+    padding: 0 22px;
     border: none;
     border-radius: 0 28px 28px 0;
     background: linear-gradient(180deg, #d9bd85, #c6a15b);
@@ -3242,20 +3238,40 @@ textarea:focus {
     transform: translateY(0);
 }
 
-.nl-foot {
-    margin-top: 26px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: 12.5px;
+.nl-consent {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
+    align-items: start;
+    gap: 6px 8px;
+    margin-top: 8px;
+    justify-self: center;
+    width: fit-content;
+    max-width: 100%;
     color: #9a8f7a;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    text-align: center;
 }
 
-.nl-foot .lock-line {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
+.nl-consent label {
+    text-align: center;
+}
+
+.nl-consent input {
+    width: 14px;
+    height: 14px;
+    margin: 1px 0 0;
+    accent-color: #c6a15b;
+}
+
+.nl-consent a {
+    grid-column: 1 / -1;
+    justify-self: center;
+    color: #c6a15b;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    white-space: nowrap;
 }
 
 /* Success State */
@@ -3302,19 +3318,23 @@ textarea:focus {
 
 @media (max-width: 520px) {
     .nl-card {
-        padding: 48px 26px;
+        padding: 20px 18px 15px;
     }
     .nl-form {
-        flex-direction: column;
-        gap: 12px;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
     }
     .nl-input {
+        border: 1px solid #2a241a;
         border-radius: 28px;
-        border-right: 1px solid #2a241a;
     }
     .nl-btn {
-        border-radius: 28px;
+        justify-self: stretch;
         justify-content: center;
+        border-radius: 28px;
+    }
+    .nl-consent {
+        grid-template-columns: 16px minmax(0, 1fr);
     }
 }
 

@@ -858,7 +858,7 @@ a:hover .ps-btn--gold {
 /* Mobile Responsiveness Overrides (< 768px) */
 @media (max-width: 768px) {
   .ps-wrap {
-    padding-top: clamp(85px, 11vw, 115px) !important;
+    /* padding-top: clamp(85px, 11vw, 115px) !important; */
     padding-left: var(--site-gutter, 18px) !important;
     padding-right: var(--site-gutter, 18px) !important;
   }

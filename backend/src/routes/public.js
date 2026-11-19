@@ -869,12 +869,17 @@ post('/subscribe', async ({ body, request }) => {
 
   const pageUrl = cleanText(body?.pageUrl, 300) || cleanText(request?.headers?.referer, 300) || null;
   const subscribers = await col('subscriber');
+  const update = {
+    $set: { email, source: cleanText(body?.source, 60) || 'SITE', pageUrl, updatedAt: new Date() },
+    $setOnInsert: { createdAt: new Date(), status: 'SUBSCRIBED' }
+  };
+  if (body?.consent === true) {
+    update.$set.marketingConsent = true;
+    update.$set.marketingConsentAt = new Date();
+  }
   await subscribers.updateOne(
     { email },
-    {
-      $set: { email, source: cleanText(body?.source, 60) || 'SITE', pageUrl, updatedAt: new Date() },
-      $setOnInsert: { createdAt: new Date(), status: 'SUBSCRIBED' }
-    },
+    update,
     { upsert: true }
   );
   return { ok: true };

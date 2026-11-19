@@ -7,5 +7,6 @@ import './routes/public.js';
 import './routes/shop.js';
 import './routes/admin.js';
 import './routes/events.js';
+import './routes/instagram.js';
 
 export { dispatch, listRoutes } from './router.js';

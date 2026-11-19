@@ -125,6 +125,67 @@ Admin → Orders → **Excel** / **PDF** buttons. Also directly:
 `GET /api/admin/orders/export?format=xlsx|pdf&status=PAID&from=2026-07-01&to=2026-07-31`
 (auth required; respects the same filters as the orders screen).
 
+## Homepage Instagram Gallery
+
+The homepage Gallery (`#gallery`) uses the official Meta Instagram API through
+the same-origin `GET /api/preva-instagram` endpoint. The backend calls
+`graph.instagram.com` with a server-side Instagram Login token; the browser
+receives only validated media URLs, captions, timestamps, and Instagram
+permalinks. No feed widget, automated scraper, npm package, or placeholder post
+data is used.
+
+If Meta authorization is unavailable, the section falls back to a clearly
+labelled static snapshot of six real public posts captured on November 19, 2026.
+Admins can update the homepage feed at **Admin → Galleries → Manage Instagram
+feed**. Upload new photos in **Media Library**, select them as feed posts, then
+enter each post's original Instagram URL and caption. Use the ordering controls
+to arrange posts. The homepage rechecks this published admin-managed feed every
+15 minutes when the official API has no posts.
+
+If neither the Meta API nor an admin-managed feed is available, the section
+falls back to a dated static snapshot of six public posts captured on November
+19, 2026. Their images are in `frontend/public/instagram/`; this fallback
+snapshot does not update automatically.
+
+### Meta setup and deployment
+
+1. Connect the `@prevakitchen` Instagram Business or Creator account to a Meta
+   developer app using Instagram Login and obtain an approved long-lived token
+   with the `instagram_business_basic` permission. A public profile URL alone
+   does not authorize API access.
+2. Set `INSTAGRAM_ACCESS_TOKEN` only in the backend's private environment, and
+   set `INSTAGRAM_TOKEN_EXPIRES_AT` to the ISO-8601 expiry returned by Meta.
+   `INSTAGRAM_GRAPH_VERSION` defaults to `v25.0`; change it only to a currently
+   supported Meta Graph API version.
+3. Optional for persistent automatic rotation: set `INSTAGRAM_TOKEN_FILE` to a
+   private writable path outside the repository. Create the JSON file there
+   with `access_token` and `expires_at` properties and restrict it to the
+   backend service account (mode `0600` on Linux). When configured, successful
+   Meta token renewal is atomically saved there. Without this file, renewal is
+   kept in process memory and the deployment secret must be updated before a
+   backend restart.
+4. Terminate TLS at the public ingress/reverse proxy and serve the production
+   site only over HTTPS. Keep the token and token file out of frontend
+   variables, source control, HTML, and client-side assets.
+
+The backend refreshes the token through Meta's official
+`graph.instagram.com/refresh_access_token` endpoint when it is within seven
+days of expiry, and also checks daily. The refresh operation is not exposed as
+a public route. Feed responses are cached for 15 minutes; on API errors the
+last successful response may be served for up to 24 hours. API requests have a
+12-second timeout and the public endpoint is rate-limited per client IP. The
+homepage rechecks the feed every 15 minutes; a successful authorized API
+response takes precedence over the admin-managed posts and static snapshot.
+If the API, admin-managed feed, and snapshot are unavailable, the Gallery shows
+an explicit unavailable state. The snapshot contains no fabricated captions or
+engagement counts.
+
+Check `GET /api/preva-instagram` after authorization. A live Meta connection
+has not been verified until that endpoint reports `status: "live"` with
+genuine posts from the connected account. Without authorization, admins can
+maintain posts manually in Galleries; manual updates are not live Instagram
+synchronization.
+
 ## Hero background video
 
 The home hero plays a slow-motion nightclub video (0.5x) with an automatic

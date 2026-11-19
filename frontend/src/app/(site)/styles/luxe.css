@@ -4364,15 +4364,174 @@ div.preva-menu-modal,
   .pk-about-secondary { transition: none; }
 }
 
-/* One responsive scale for every primary homepage section heading. */
-.site-main .home-section-heading {
-  font-size: clamp(2.2rem, 3.35vw, 3.15rem) !important;
-  line-height: 1.08 !important;
+/* Keep homepage typography and vertical rhythm consistent from section to section. */
+#preva-app .site-main .pk-ref-home .pk-ref-story h2,
+#preva-app .site-main .pk-ref-home .pk-ref-section-heading h2,
+#preva-app .site-main .pk-ref-home .pk-ref-signatures-heading h2,
+#preva-app .site-main .pk-ref-home .newsletter-section-outer .nl-title,
+#preva-app .site-main .pk-ref-home .gallery-scroll-section .home-section-heading {
+  color: #fff !important;
+  font-family: var(--font-roboto), Arial, sans-serif !important;
+  font-size: clamp(28px, 2.35vw, 32px) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  line-height: 1.15 !important;
+  margin: 0 0 12px !important;
+  text-transform: none !important;
 }
 
-@media (max-width: 600px) {
-  .site-main .home-section-heading {
-    font-size: clamp(2rem, 10vw, 2.45rem) !important;
+#preva-app .site-main .pk-ref-home .pk-ref-hero h1 .pk-ref-h1-eyebrow,
+#preva-app .site-main .pk-ref-home .pk-ref-kicker,
+#preva-app .site-main .pk-ref-home .pk-ref-section-heading > p,
+#preva-app .site-main .pk-ref-home .pk-ref-signatures-heading > p,
+#preva-app .site-main .pk-ref-home .gallery-scroll-section .section-eyebrow,
+#preva-app .site-main .pk-ref-home .newsletter-section-outer .nl-eyebrow {
+  font-size: clamp(11px, .84vw, 12px) !important;
+  font-weight: 700 !important;
+  letter-spacing: .06em !important;
+  line-height: 1.3 !important;
+  text-transform: none !important;
+}
+
+#preva-app .site-main .pk-ref-home .pk-ref-hero h1 .pk-ref-h1-eyebrow,
+#preva-app .site-main .pk-ref-home .pk-ref-kicker,
+#preva-app .site-main .pk-ref-home .pk-ref-section-heading > p,
+#preva-app .site-main .pk-ref-home .pk-ref-signatures-heading > p,
+#preva-app .site-main .pk-ref-home .gallery-scroll-section .section-eyebrow {
+  margin-bottom: 8px !important;
+}
+
+#preva-app .site-main .pk-ref-home .newsletter-section-outer .nl-eyebrow {
+  display: flex;
+  width: fit-content;
+  margin: 0 auto 8px !important;
+}
+
+#preva-app .site-main .pk-ref-home .pk-ref-highlight svg {
+  margin-bottom: 12px !important;
+}
+
+#preva-app .site-main .pk-ref-home .pk-ref-highlight h2 {
+  font-size: clamp(12px, 1vw, 14px) !important;
+  letter-spacing: 0 !important;
+  line-height: 1.25 !important;
+  margin: 0 0 6px !important;
+  text-transform: none !important;
+}
+
+#preva-app .site-main .pk-ref-home .pk-ref-section-heading,
+#preva-app .site-main .pk-ref-home .pk-ref-signatures-heading {
+  margin-bottom: 32px !important;
+}
+
+#preva-app .site-main .pk-ref-home .pk-ref-ornament {
+  margin-bottom: 16px !important;
+}
+
+#preva-app .site-main .pk-ref-home .pk-ref-story-copy > p:not(.pk-ref-kicker) {
+  margin: 0 0 12px !important;
+}
+
+#preva-app .site-main .pk-ref-home .pk-ref-category-image {
+  margin-bottom: 8px !important;
+}
+
+#preva-app .site-main .pk-ref-home .pk-ref-category strong {
+  line-height: 1.4 !important;
+}
+
+#preva-app .site-main .pk-ref-home .pk-ref-dish-title-row h3 {
+  letter-spacing: 0 !important;
+  line-height: 1.3 !important;
+}
+
+#preva-app .site-main .pk-ref-home .pk-ref-dish-body > p {
+  margin: 8px 0 16px !important;
+}
+
+#preva-app .site-main .pk-ref-home .pk-ref-hero h1 {
+  line-height: 1.1 !important;
+  margin-bottom: 16px !important;
+}
+
+#preva-app .site-main .pk-ref-home .pk-ref-hero-lead {
+  margin-bottom: 24px !important;
+}
+
+#preva-app .site-main .pk-ref-home .pk-ref-hero-lead,
+#preva-app .site-main .pk-ref-home .pk-ref-highlight p,
+#preva-app .site-main .pk-ref-home .pk-ref-story-copy > p:not(.pk-ref-kicker),
+#preva-app .site-main .pk-ref-home .pk-ref-dish-body > p,
+#preva-app .site-main .pk-ref-home .newsletter-section-outer .nl-sub,
+#preva-app .site-main .pk-ref-home .gallery-scroll-section .gallery-subtitle {
+  letter-spacing: .008em !important;
+  line-height: 1.6 !important;
+}
+
+#preva-app .site-main .pk-ref-home .pk-ref-categories,
+#preva-app .site-main .pk-ref-home .pk-ref-signatures,
+#preva-app .site-main .pk-ref-home .newsletter-section-outer,
+#preva-app .site-main .pk-ref-home .gallery-scroll-section {
+  padding: 56px 0 40px !important;
+}
+
+#preva-app .site-main .pk-ref-home .newsletter-section-outer .nl-card {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+#preva-app .site-main .pk-ref-home .newsletter-section-outer .nl-title {
+  margin-top: 0 !important;
+}
+
+#preva-app .site-main .pk-ref-home .newsletter-section-outer .nl-sub {
+  margin: 0 auto 12px !important;
+}
+
+#preva-app .site-main .pk-ref-home .gallery-scroll-section .section-eyebrow {
+  margin-bottom: 8px !important;
+}
+
+#preva-app .site-main .pk-ref-home .gallery-scroll-section .gallery-separator {
+  margin: 12px auto !important;
+}
+
+#preva-app .site-main .pk-ref-home .gallery-scroll-section .gallery-subtitle {
+  margin: 0 0 16px !important;
+  text-transform: none !important;
+}
+
+#preva-app .site-main .pk-ref-home .gallery-scroll-section > .container {
+  margin-bottom: 0 !important;
+}
+
+#preva-app .site-main .pk-ref-home .gallery-scroll-section .stacked-cards-container {
+  margin-top: 16px !important;
+}
+
+@media (max-width: 720px) {
+  #preva-app .site-main .pk-ref-home > .pk-ref-categories,
+  #preva-app .site-main .pk-ref-home > .pk-ref-signatures,
+  #preva-app .site-main .pk-ref-home > .newsletter-section-outer,
+  #preva-app .site-main .pk-ref-home > .gallery-scroll-section {
+    padding: 40px 0 24px !important;
+  }
+
+  #preva-app .site-main .pk-ref-home .pk-ref-story-inner {
+    padding: 40px 0 24px !important;
+  }
+
+  #preva-app .site-main .pk-ref-home .pk-ref-section-heading,
+  #preva-app .site-main .pk-ref-home .pk-ref-signatures-heading {
+    margin-bottom: 24px !important;
+  }
+
+  #preva-app .site-main .pk-ref-home .pk-ref-hero h1 {
+    margin-bottom: 12px !important;
+  }
+
+  #preva-app .site-main .pk-ref-home .pk-ref-hero-lead {
+    margin-bottom: 16px !important;
   }
 }
 

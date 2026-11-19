@@ -469,6 +469,26 @@ async function moveCategoryDishesToOthers(name) {
   return result.modifiedCount;
 }
 
+function instagramPermalink(value) {
+  const permalink = cleanText(value, 2000);
+  if (!permalink) return '';
+
+  let url;
+  try {
+    url = new URL(permalink);
+  } catch {
+    throw badRequest('Enter a valid Instagram post URL.');
+  }
+  if (
+    url.protocol !== 'https:' ||
+    !['instagram.com', 'www.instagram.com'].includes(url.hostname.toLowerCase()) ||
+    !/^\/(?:p|reel|tv)\/[A-Za-z0-9_-]+\/?$/i.test(url.pathname)
+  ) {
+    throw badRequest('Use the original HTTPS Instagram post or Reel URL.');
+  }
+  return `${url.origin}${url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`}`;
+}
+
 resource({
   path: 'categories', collection: 'categories', entity: 'CATEGORY', unique: 'slug',
   build: (body, current = null) => {
@@ -496,25 +516,38 @@ resource({
   build: (body, current = null) => {
     const title = cleanText(body?.title, 200);
     if (!title) throw badRequest('A gallery title is required.');
+    const gallerySlug = slug(body?.slug || title);
     const now = new Date();
     return {
       title,
       name: title,
-      slug: slug(body?.slug || title),
+      slug: gallerySlug,
       description: cleanText(body?.description, 1000),
       coverImage: cleanText(body?.coverImage, 2000),
-      homeGallery: cleanBool(body?.homeGallery, false),
+      homeGallery: gallerySlug === 'instagram-feed' ? false : cleanBool(body?.homeGallery, false),
       sortOrder: cleanInt(body?.sortOrder, current?.sortOrder || 0),
       images: (Array.isArray(body?.images) ? body.images : []).slice(0, 200).map((image, index) => {
         const url = cleanText(image?.url ?? image, 2000);
         const existing = current?.images?.find((currentImage) => currentImage.url === url);
         const altText = cleanText(image?.altText ?? image?.alt, 200);
+        const caption = cleanText(image?.caption, gallerySlug === 'instagram-feed' ? 2400 : 300);
+        const permalink = instagramPermalink(image?.permalink);
+        if (gallerySlug === 'instagram-feed' && image?.visible !== false) {
+          const localMediaUrl = /^\/(?:api\/media\/[A-Za-z0-9._-]+|instagram\/[A-Za-z0-9_-]+\.jpg)$/i.test(url);
+          if (!localMediaUrl) {
+            throw badRequest('Instagram feed images must be selected from the Media Library.');
+          }
+          if (!permalink) {
+            throw badRequest('Add the original Instagram post URL for every visible feed image.');
+          }
+        }
         return {
           url,
           title: cleanText(image?.title, 180),
           alt: altText,
           altText,
-          caption: cleanText(image?.caption, 300),
+          caption,
+          permalink,
           description: cleanText(image?.description, 1000),
           sortOrder: cleanInt(image?.sortOrder, index),
           visible: image?.visible !== false,
@@ -522,7 +555,9 @@ resource({
           updatedAt: now
         };
       }),
-      status: String(body?.status).toUpperCase() === 'PUBLISHED' ? 'PUBLISHED' : 'DRAFT'
+      status: gallerySlug === 'instagram-feed' || String(body?.status).toUpperCase() === 'PUBLISHED'
+        ? 'PUBLISHED'
+        : 'DRAFT'
     };
   }
 });

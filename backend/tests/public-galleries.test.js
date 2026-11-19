@@ -119,6 +119,7 @@ test('gallery admin updates preserve image metadata, visibility, and display ord
           title: 'Dish title',
           altText: 'Descriptive alt text',
           caption: 'Dish caption',
+          permalink: 'https://www.instagram.com/p/Abc_123/',
           description: 'Dish description',
           sortOrder: 0,
           visible: false
@@ -136,6 +137,7 @@ test('gallery admin updates preserve image metadata, visibility, and display ord
       alt: saved.images[0].alt,
       altText: saved.images[0].altText,
       caption: saved.images[0].caption,
+      permalink: saved.images[0].permalink,
       description: saved.images[0].description,
       sortOrder: saved.images[0].sortOrder,
       visible: saved.images[0].visible
@@ -145,6 +147,7 @@ test('gallery admin updates preserve image metadata, visibility, and display ord
       alt: 'Descriptive alt text',
       altText: 'Descriptive alt text',
       caption: 'Dish caption',
+      permalink: 'https://www.instagram.com/p/Abc_123/',
       description: 'Dish description',
       sortOrder: 0,
       visible: false
@@ -152,4 +155,76 @@ test('gallery admin updates preserve image metadata, visibility, and display ord
   );
   assert.equal(new Date(saved.images[0].createdAt).getTime(), createdAt.getTime());
   assert.ok(saved.images[0].updatedAt);
+});
+
+test('admin-managed Instagram posts are published, ordered, and require safe media and post links', async () => {
+  const galleries = await col('galleries');
+  const created = await dispatch({
+    method: 'POST',
+    path: '/admin/galleries',
+    user: { role: 'ADMIN', id: 'instagram-gallery-admin' },
+    body: {
+      title: 'Instagram Feed',
+      slug: 'instagram-feed',
+      status: 'DRAFT',
+      homeGallery: true,
+      images: [
+        {
+          url: '/api/media/instagram-post.jpg',
+          caption: 'A'.repeat(500),
+          permalink: 'https://www.instagram.com/p/Abc_123/',
+          sortOrder: 0
+        }
+      ]
+    }
+  });
+
+  assert.equal(created.status, 201);
+  const gallery = await galleries.findOne({ slug: 'instagram-feed' });
+  assert.equal(gallery.status, 'PUBLISHED');
+  assert.equal(gallery.homeGallery, false);
+  assert.equal(gallery.images[0].permalink, 'https://www.instagram.com/p/Abc_123/');
+
+  const publicFeed = await dispatch({ method: 'GET', path: '/galleries/instagram-feed' });
+  assert.equal(publicFeed.status, 200);
+  assert.deepEqual(
+    publicFeed.body.images.map((image) => ({ url: image.url, caption: image.caption, permalink: image.permalink })),
+    [{
+      url: '/api/media/instagram-post.jpg',
+      caption: 'A'.repeat(500),
+      permalink: 'https://www.instagram.com/p/Abc_123/'
+    }]
+  );
+
+  const invalidPermalink = await dispatch({
+    method: 'PUT',
+    path: `/admin/galleries/${gallery._id}`,
+    user: { role: 'ADMIN', id: 'instagram-gallery-admin' },
+    body: {
+      title: 'Instagram Feed',
+      slug: 'instagram-feed',
+      status: 'PUBLISHED',
+      images: [{
+        url: '/api/media/instagram-post.jpg',
+        permalink: 'https://instagram.com.evil.example/p/Abc_123/'
+      }]
+    }
+  });
+  assert.equal(invalidPermalink.status, 400);
+
+  const invalidMedia = await dispatch({
+    method: 'PUT',
+    path: `/admin/galleries/${gallery._id}`,
+    user: { role: 'ADMIN', id: 'instagram-gallery-admin' },
+    body: {
+      title: 'Instagram Feed',
+      slug: 'instagram-feed',
+      status: 'PUBLISHED',
+      images: [{
+        url: 'https://example.com/image.jpg',
+        permalink: 'https://www.instagram.com/p/Abc_123/'
+      }]
+    }
+  });
+  assert.equal(invalidMedia.status, 400);
 });

@@ -5,7 +5,41 @@ import Shell from '@/components/admin/Shell';
 import { LoadingSkeleton, PageHeader } from '@/components/admin/AdminUI';
 import { useConfirm } from '@/components/admin/ConfirmDialog';
 import { api } from '@/lib/admin-api';
-import { Plus, GalleryHorizontalEnd, Edit, Trash2 } from 'lucide-react';
+import { Plus, GalleryHorizontalEnd, Edit, Trash2, Instagram } from 'lucide-react';
+
+const INSTAGRAM_FEED_SLUG = 'instagram-feed';
+const INSTAGRAM_FEED_SEED = [
+  {
+    url: '/instagram/Df2keLujLIo.jpg',
+    caption: 'Make an ordinary evening a little indulgent. 🦞✨',
+    permalink: 'https://www.instagram.com/prevakitchen/p/Df2keLujLIo/'
+  },
+  {
+    url: '/instagram/Df2ica_DjrX.jpg',
+    caption: 'A little lime. A full-flavored bite. 🌮',
+    permalink: 'https://www.instagram.com/prevakitchen/p/Df2ica_DjrX/'
+  },
+  {
+    url: '/instagram/DfsYD-9D9gD.jpg',
+    caption: 'Golden on the outside. Melted perfection within. ✨',
+    permalink: 'https://www.instagram.com/prevakitchen/p/DfsYD-9D9gD/'
+  },
+  {
+    url: '/instagram/DfsPuZQD_ME.jpg',
+    caption: 'Let the first bite do the talking. 🍴',
+    permalink: 'https://www.instagram.com/prevakitchen/p/DfsPuZQD_ME/'
+  },
+  {
+    url: '/instagram/DfpS36RB1U_.jpg',
+    caption: 'Some cravings deserve your full attention.',
+    permalink: 'https://www.instagram.com/prevakitchen/p/DfpS36RB1U_/'
+  },
+  {
+    url: '/instagram/DfpRABshHSs.jpg',
+    caption: 'PREVA Kitchen & Bar is hiring! We’re welcoming applicants for all roles, with day and evening shifts available.',
+    permalink: 'https://www.instagram.com/prevakitchen/p/DfpRABshHSs/'
+  }
+];
 
 export default function GalleriesManager() {
   const confirmAction = useConfirm();
@@ -64,6 +98,34 @@ export default function GalleriesManager() {
       sortOrder: 0,
       status: 'DRAFT',
       images: []
+    });
+    setEditorOpen(true);
+  };
+
+  const openInstagramFeedEditor = () => {
+    const feed = galleries.find((gallery) => gallery.slug === INSTAGRAM_FEED_SLUG);
+    if (feed) {
+      openEditEditor(feed);
+      return;
+    }
+
+    setForm({
+      id: null,
+      title: 'Instagram Feed',
+      slug: INSTAGRAM_FEED_SLUG,
+      description: 'Admin-managed posts displayed in the homepage Instagram feed.',
+      coverImage: '',
+      homeGallery: false,
+      sortOrder: 0,
+      status: 'PUBLISHED',
+      images: INSTAGRAM_FEED_SEED.map((image, index) => ({
+        ...image,
+        title: '',
+        altText: image.caption,
+        description: '',
+        sortOrder: index,
+        visible: true
+      }))
     });
     setEditorOpen(true);
   };
@@ -207,7 +269,18 @@ export default function GalleriesManager() {
 
   return (
     <Shell>
-      <PageHeader eyebrow="Assets" title="Galleries" description="Curate media into polished, reusable visual collections." icon={GalleryHorizontalEnd} actions={<button className="btn" onClick={openNewEditor}><Plus size={15} /> New gallery</button>} />
+      <PageHeader
+        eyebrow="Assets"
+        title="Galleries"
+        description="Curate media into polished, reusable visual collections."
+        icon={GalleryHorizontalEnd}
+        actions={<>
+          <button type="button" className="btn btn-secondary" onClick={openInstagramFeedEditor} disabled={loading}>
+            <Instagram size={15} /> Manage Instagram feed
+          </button>
+          <button type="button" className="btn" onClick={openNewEditor}><Plus size={15} /> New gallery</button>
+        </>}
+      />
 
       {loading ? (
         <div className="panel"><LoadingSkeleton rows={5} /></div>
@@ -272,7 +345,7 @@ export default function GalleriesManager() {
         <div className="modal-overlay" onClick={() => setEditorOpen(false)}>
           <form className="modal-content" onClick={(e) => e.stopPropagation()} onSubmit={saveGallery} style={{ maxWidth: '900px', display: 'flex', flexDirection: 'column', height: '90vh' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '12px', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, color: '#fff' }}>{form.id ? 'Edit Gallery' : 'Create Gallery'}</h3>
+              <h3 style={{ margin: 0, color: '#fff' }}>{form.slug === INSTAGRAM_FEED_SLUG ? 'Manage Instagram Feed' : form.id ? 'Edit Gallery' : 'Create Gallery'}</h3>
               <button type="button" onClick={() => setEditorOpen(false)} style={{ background: 'transparent', border: 'none', color: '#fff', fontSize: '1.2rem', cursor: 'pointer' }}>✕</button>
             </div>
 
@@ -283,7 +356,7 @@ export default function GalleriesManager() {
                 <input className="input" name="title" value={form.title} onChange={handleInputChange} required />
 
                 <label>Slug (optional)</label>
-                <input className="input" name="slug" value={form.slug} onChange={handleInputChange} placeholder="auto-generated-from-title" />
+                <input className="input" name="slug" value={form.slug} onChange={handleInputChange} placeholder="auto-generated-from-title" readOnly={form.slug === INSTAGRAM_FEED_SLUG} />
 
                 <label>Description</label>
                 <textarea className="input" name="description" rows="2" value={form.description} onChange={handleInputChange} />
@@ -293,6 +366,7 @@ export default function GalleriesManager() {
                   <input
                     type="checkbox"
                     checked={form.homeGallery}
+                    disabled={form.slug === INSTAGRAM_FEED_SLUG}
                     onChange={(e) => setForm((prev) => ({ ...prev, homeGallery: e.target.checked }))}
                   />
                   Use as the homepage food gallery
@@ -301,11 +375,17 @@ export default function GalleriesManager() {
                 {/* Gallery Images List with Sorting */}
                 <div style={{ marginTop: '16px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                    <label style={{ margin: 0 }}>Gallery Images ({form.images.length})</label>
+                    <label style={{ margin: 0 }}>{form.slug === INSTAGRAM_FEED_SLUG ? `Instagram Posts (${form.images.length})` : `Gallery Images (${form.images.length})`}</label>
                     <button type="button" className="btn" style={{ padding: '6px 12px', fontSize: '0.8rem' }} onClick={() => { setMediaPickerTarget('images'); setSelectedMediaIds([]); setMediaPickerOpen(true); }}>
-                      + Add Image
+                        + Add {form.slug === INSTAGRAM_FEED_SLUG ? 'Post Image' : 'Image'}
                     </button>
                   </div>
+
+                    {form.slug === INSTAGRAM_FEED_SLUG ? (
+                      <p style={{ margin: '0 0 10px', color: '#aeb8bf', fontSize: '0.82rem', lineHeight: 1.5 }}>
+                        Upload new photos in Media Library, add them here, then enter each original Instagram post URL and caption. Use the arrows to set display order.
+                      </p>
+                    ) : null}
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                     {form.images.length > 0 ? (
@@ -346,9 +426,22 @@ export default function GalleriesManager() {
                               aria-label="Image caption"
                               placeholder="Caption" 
                               value={img.caption || ''} 
+                              maxLength={form.slug === INSTAGRAM_FEED_SLUG ? 2400 : 300}
                               onChange={(e) => updateImageMeta(idx, 'caption', e.target.value)} 
                               style={{ margin: 0, padding: '4px 8px', fontSize: '0.8rem' }}
                             />
+                            {form.slug === INSTAGRAM_FEED_SLUG ? (
+                              <input
+                                className="input"
+                                type="url"
+                                aria-label="Original Instagram post URL"
+                                placeholder="https://www.instagram.com/p/..."
+                                value={img.permalink || ''}
+                                onChange={(e) => updateImageMeta(idx, 'permalink', e.target.value)}
+                                required={img.visible !== false}
+                                style={{ margin: 0, padding: '4px 8px', fontSize: '0.8rem' }}
+                              />
+                            ) : null}
                             <input
                               className="input"
                               aria-label="Image description"
@@ -387,7 +480,7 @@ export default function GalleriesManager() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div className="panel" style={{ display: 'flex', flexDirection: 'column', gap: '10px', padding: '16px' }}>
                   <label>Status</label>
-                  <select className="input" name="status" value={form.status} onChange={handleInputChange}>
+                  <select className="input" name="status" value={form.status} onChange={handleInputChange} disabled={form.slug === INSTAGRAM_FEED_SLUG}>
                     <option value="DRAFT">Draft</option>
                     <option value="PUBLISHED">Published</option>
                   </select>

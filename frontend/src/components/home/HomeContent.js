@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import GallerySection from '@/components/sections/GallerySection';
+import InstagramGallerySection from '@/components/sections/InstagramGallerySection';
+import NewsletterSection from '@/components/sections/NewsletterSection';
 import BookingSection from '@/components/home/BookingSection';
 import { getCanonicalOrigin } from '@/lib/site-url';
 import { money } from '@/lib/money';
@@ -22,29 +23,6 @@ import {
 } from 'lucide-react';
 
 const CANONICAL_ORIGIN = getCanonicalOrigin();
-
-const restaurantGalleryImages = [
-  {
-    src: '/asset/prevaclub/wp-content/uploads/2026/08/Preva-Burger-768x768.jpg',
-    caption: 'Preva Burger'
-  },
-  {
-    src: '/asset/gallery/STEAK02.webp',
-    caption: 'Steak Bites'
-  },
-  {
-    src: '/asset/prevaclub/wp-content/uploads/2026/08/PrevaLobster-768x768.webp',
-    caption: 'Lobster Bites'
-  },
-  {
-    src: '/asset/gallery/RASTA05.webp',
-    caption: 'Rasta Pasta'
-  },
-  {
-    src: '/asset/gallery/CATFISH01.webp',
-    caption: 'Catfish Bites'
-  }
-];
 
 const HERO_IMAGE_SLIDE_DELAY = 2000;
 
@@ -118,34 +96,17 @@ function sectionData(sections, type) {
   return sections.find((section) => section?.type === type && section.enabled !== false)?.data || {};
 }
 
-function galleryBlockImages(data) {
-  if (!Array.isArray(data?.images)) return [];
-  return data.images
-    .map((image) => ({
-      src: image?.src || image?.url || '',
-      caption: image?.caption || image?.alt || ''
-    }))
-    .filter((image) => image.src)
-    .slice(0, 5);
-}
-
-export default function Home({ menuProducts = [], menuCategories = [], cmsPage = null, galleryImages }) {
+export default function Home({ menuProducts = [], menuCategories = [], cmsPage = null }) {
   const signatureDishes = buildSignatureDishes(menuProducts);
   const categories = buildCategories(menuProducts, menuCategories);
   const homeSections = Array.isArray(cmsPage?.sections) ? cmsPage.sections : [];
   const heroContent = sectionData(homeSections, 'hero');
   const storyContent = sectionData(homeSections, 'about');
-  const configuredGallery = galleryBlockImages(sectionData(homeSections, 'gallery'));
   const homeText = plainText(cmsPage?.content);
   const customBlocks = homeSections.filter((section) => (
     section?.enabled !== false &&
     !['hero', 'about', 'gallery', 'kitchen', 'food_menu_grid', 'nightlife', 'reservations', 'testimonials', 'newsletter', 'contact', 'posts_grid'].includes(section?.type)
   ));
-  const visibleGalleryImages = galleryImages?.length >= 5
-    ? galleryImages
-    : configuredGallery.length >= 5
-      ? configuredGallery
-      : restaurantGalleryImages;
   const displayedHeroSlides = useMemo(() => heroSlides.map((slide, index) => (
     cmsPage?.featuredImage && index === 0
       ? { ...slide, poster: cmsPage.featuredImage }
@@ -412,7 +373,8 @@ export default function Home({ menuProducts = [], menuCategories = [], cmsPage =
       <BookingSection /> */}
 
       {customBlocks.length > 0 ? <PageBuilder sections={customBlocks} /> : null}
-      <GallerySection images={visibleGalleryImages} visible />
+      <NewsletterSection />
+      <InstagramGallerySection />
     </div>
   );
 }

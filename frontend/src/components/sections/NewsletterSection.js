@@ -1,5 +1,6 @@
 "use client";
 import { useState } from 'react';
+import Link from 'next/link';
 import SvgIcon from '../SvgIcon';
 import { showError, showSuccess, showWarning } from '../../lib/swal';
 
@@ -7,8 +8,10 @@ const API = '/api';
 
 export default function NewsletterSection() {
   const [email, setEmail] = useState('');
+  const [hasConsent, setHasConsent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
+  const [hasConsentError, setHasConsentError] = useState(false);
   const [errorText, setErrorText] = useState('Enter a valid email address.');
   const [isSuccess, setIsSuccess] = useState(false);
 
@@ -35,19 +38,27 @@ export default function NewsletterSection() {
       return;
     }
 
+    if (!hasConsent) {
+      setHasConsentError(true);
+      showWarning('Please confirm', 'Agree to receive email updates to join the list.');
+      return;
+    }
+
     setHasError(false);
+    setHasConsentError(false);
     setLoading(true);
 
     try {
       const res = await fetch(`${API}/subscribe`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: trimmed, pageUrl: window.location.href })
+        body: JSON.stringify({ email: trimmed, pageUrl: window.location.href, consent: true })
       });
 
       if (res.ok) {
         setIsSuccess(true);
         setEmail('');
+        setHasConsent(false);
         showSuccess("You're on the list", 'Thanks for subscribing to Preva Kitchen updates.');
       } else {
         setHasError(true);
@@ -68,12 +79,12 @@ export default function NewsletterSection() {
     <section id="newsletter" className="newsletter-section-outer">
       <div className="container relative-z2">
         <div className="nl-card">
-          <span className="nl-eyebrow">Newsletter</span>
-          <h2 className="nl-title home-section-heading">Stay in the loop</h2>
+          <span className="nl-eyebrow">Stay Connected With Preva Kitchen</span>
+          <h2 className="nl-title">Subscribe to Our Newsletter</h2>
           
           {!isSuccess && (
             <p className="nl-sub" id="nlSub">
-              Get new menu drops, chef specials, catering ideas and kitchen updates.
+              Be the first to know about our latest menu additions, exclusive offers, and delicious updates.
             </p>
           )}
 
@@ -85,7 +96,10 @@ export default function NewsletterSection() {
                     type="email"
                     className={`nl-input ${hasError ? 'error' : ''}`}
                     id="nlEmail"
-                    placeholder="name@company.com"
+                    placeholder="Your email address"
+                    aria-label="Your email address"
+                    aria-invalid={hasError}
+                    aria-describedby={hasError ? 'nlError' : undefined}
                     value={email}
                     onChange={handleInputChange}
                     required
@@ -97,14 +111,39 @@ export default function NewsletterSection() {
                   id="nlBtn"
                   disabled={loading}
                 >
-                  <span className="btn-label">Subscribe</span>
+                  <span className="btn-label">Join now</span>
                   <span className="arrow"><SvgIcon name="arrow-right" size={17} /></span>
                   <span className="nl-spinner"></span>
                 </button>
+                <div className="nl-consent">
+                  <input
+                    id="nlConsent"
+                    type="checkbox"
+                    checked={hasConsent}
+                    onChange={(event) => {
+                      setHasConsent(event.target.checked);
+                      if (event.target.checked) setHasConsentError(false);
+                    }}
+                    aria-invalid={hasConsentError}
+                    aria-describedby={hasConsentError ? 'nlConsentError' : undefined}
+                    required
+                  />
+                  <label htmlFor="nlConsent">
+                    I agree to receive marketing emails from Preva Kitchen.
+                  </label>
+                  <Link href="/privacy-policy">Privacy Policy ↗</Link>
+                </div>
               </form>
-              <p className={`nl-error-msg ${hasError ? 'show' : ''}`} id="nlError">
-                {errorText}
-              </p>
+              {hasError && (
+                <p className="nl-error-msg show" id="nlError" role="alert">
+                  {errorText}
+                </p>
+              )}
+              {hasConsentError && (
+                <p className="nl-error-msg show" id="nlConsentError" role="alert">
+                  Please agree to receive email updates before subscribing.
+                </p>
+              )}
             </div>
           ) : (
             <div className="nl-success show" id="nlSuccess">
@@ -112,14 +151,10 @@ export default function NewsletterSection() {
                 <SvgIcon name="check" size={22} strokeWidth={2.5} />
               </div>
               <h3>You're on the list</h3>
-              <p>Check your inbox for a confirmation email.</p>
+              <p>Thanks for signing up for updates from Preva Kitchen.</p>
             </div>
           )}
 
-          <div className="nl-foot">
-            <span className="lock-line"><SvgIcon name="lock" size={14} /> No spam. Unsubscribe anytime.</span>
-            <span>Join 2,000+ guests who get weekly updates.</span>
-          </div>
         </div>
       </div>
     </section>
