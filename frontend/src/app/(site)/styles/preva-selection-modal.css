@@ -304,3 +304,16 @@
     white-space: nowrap !important;
   }
 }
+
+@media (max-width: 299px) {
+  .site-header .main-navigation .primary-menu.open > li.nav-call-cta {
+    flex-basis: 100% !important;
+    margin-right: 0 !important;
+  }
+
+  .site-header .main-navigation .primary-menu.open > li.nav-order-cta,
+  .site-header .main-navigation .primary-menu.open > li.nav-selection-cta {
+    flex-basis: 100% !important;
+    margin-right: 0 !important;
+  }
+}

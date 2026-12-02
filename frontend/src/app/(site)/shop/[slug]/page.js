@@ -201,7 +201,7 @@ export default async function ProductPage({ params, searchParams }) {
 
   return (
     <>
-      <div className="ps">
+      <div className="ps ps-product-detail">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: detailSchemaJson }}
@@ -279,7 +279,7 @@ export default async function ProductPage({ params, searchParams }) {
               {linksBackToWingsHub && (
                 <p>
                   {withDishArticle(displayName, { capitalize: true })} {isPluralName(displayName) ? 'are' : 'is'} part of our{' '}
-                  <Link href="/menu/preva-wings">full wings lineup</Link> — seven house sauces, all made to
+                  full wings lineup — seven house sauces, all made to
                   order in Redford, MI.
                 </p>
               )}

@@ -20,6 +20,11 @@ const PREFERRED_SLUG_BY_DUPLICATE = new Map([
   ['collard-greens-with-turkey-meat', 'collard-greens-turkey']
 ]);
 
+export function canonicalMenuSlug(slug) {
+  const value = String(slug || '').trim();
+  return PREFERRED_SLUG_BY_DUPLICATE.get(value) || value;
+}
+
 export function withoutLegacyDuplicates(products) {
   const list = products || [];
   const present = new Set(list.map((product) => product?.slug));

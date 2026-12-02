@@ -505,6 +505,13 @@ a:hover {
         z-index: 1001;
     }
 
+    .main-navigation .primary-menu {
+        max-height: calc(100vh - 92px);
+        max-height: calc(100dvh - 92px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
     .main-navigation.open ul,
     .main-navigation ul.open {
         display: flex;
@@ -2995,7 +3002,7 @@ textarea:focus {
 @media (max-width: 900px) {
     .premium-footer-grid {
         grid-template-columns: 1fr 1fr;
-        gap: 3rem;
+        /* gap: 3rem; */
     }
 
     .brand-col {
@@ -3020,21 +3027,21 @@ textarea:focus {
 @media (max-width: 600px) {
     .premium-footer-grid {
         grid-template-columns: 1fr;
-        gap: 2.5rem;
-        text-align: center;
+        /* gap: 2.5rem; */
+        text-align: left;
     }
 
     .footer-links li,
     .footer-info-list li {
-        justify-content: center;
+        justify-content: flex-start;
         text-align: left;
         /* Keep text left aligned inside centered item */
     }
 
-    /* Center aligning list items container for better visual on mobile */
+    /* Keep footer list containers left aligned on mobile */
     .footer-links,
     .footer-info-list {
-        align-items: baseline;
+        align-items: stretch;
     }
 
     .footer-heading-divider {
@@ -3329,7 +3336,11 @@ textarea:focus {
         border-radius: 28px;
     }
     .nl-btn {
-        justify-self: stretch;
+        justify-self: center;
+        width: min(100%, 170px);
+        min-height: 44px;
+        height: 44px;
+        padding: 0 20px;
         justify-content: center;
         border-radius: 28px;
     }
@@ -4596,7 +4607,7 @@ iframe {
 
     /* Footer */
     .premium-footer-grid {
-        gap: 2.5rem !important;
+        gap: 0 !important;
         text-align: left;
     }
 

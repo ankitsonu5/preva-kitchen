@@ -1,5 +1,6 @@
 import { pageMetadata } from '@/lib/seo';
 import { cmsFetch } from '@/lib/cms';
+import { menuCategoriesOrFallback, menuProductsOrFallback } from '@/lib/menu-data';
 import HomeContent from '@/components/home/HomeContent';
 
 export const metadata = pageMetadata({
@@ -19,18 +20,15 @@ export const metadata = pageMetadata({
 });
 
 export default async function HomePage() {
-  // Use the same public menu queries as /menu without development fallback data.
   const [products, categories, homePage] = await Promise.all([
     cmsFetch('/shop/products', { query: { summary: true } }),
     cmsFetch('/shop/categories'),
     cmsFetch('/pages/home')
   ]);
-  const menuProducts = Array.isArray(products) ? products : [];
-  const menuCategories = Array.isArray(categories) ? categories : [];
   return (
     <HomeContent
-      menuProducts={menuProducts}
-      menuCategories={menuCategories}
+      menuProducts={menuProductsOrFallback(products)}
+      menuCategories={menuCategoriesOrFallback(categories)}
       cmsPage={homePage}
     />
   );

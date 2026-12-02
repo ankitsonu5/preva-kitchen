@@ -492,7 +492,7 @@
   }
 
   .card {
-    width: 100cqw;
+    width: 75cqw;
     max-width: none;
     aspect-ratio: 4 / 5;
   }

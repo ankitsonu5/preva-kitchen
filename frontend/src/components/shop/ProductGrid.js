@@ -19,8 +19,8 @@ export function ProductCard({ product }) {
   const imageSrc = MENU_IMAGE_UNAVAILABLE.has(product.slug) && !product.image ? null : dishImage(product);
 
   return (
-    <Tilt3DCard className="ps-card">
-      <div className="ps-card__shot">
+    <Tilt3DCard className="ps-card pk-ref-dish-card">
+      <div className="ps-card__shot pk-ref-dish-media">
         {/* The dish name below is the card's real link; this image link is a
             duplicate target for mouse users, so keep it out of the tab order and
             the accessibility tree. */}
@@ -44,26 +44,25 @@ export function ProductCard({ product }) {
             </div>
           )}
         </Link>
-
-        <div className="ps-card__chips">
-          {soldOut && <span className="ps-chip ps-chip--out">Sold out</span>}
-        </div>
-
       </div>
 
-      <h3 style={{ margin: 0, fontSize: 'inherit', textTransform: 'inherit', lineHeight: 'inherit' }}>
-        <Link className="ps-card__name" href={`/menu/${product.slug}`}>{productName}</Link>
-      </h3>
-
-      {product.description && <p className="ps-card__desc">{product.description}</p>}
-
-      <div className="ps-card__foot lx-card-foot">
-        <div className="lx-foot-left">
-          <span className="ps-price">{money(getProductMenuPriceCents(product))}</span>
-          {product.showServings && product.servings && <span className="ps-meta">{product.servings}</span>}
+      <div className="pk-ref-dish-body">
+        <div className="pk-ref-dish-title-row">
+          <h3><Link href={`/menu/${product.slug}`}>{productName}</Link></h3>
+          <strong>
+            {money(getProductMenuPriceCents(product))}
+            {product.showServings && product.servings && <span className="ps-meta"> {product.servings}</span>}
+          </strong>
         </div>
-        {!soldOut && (
-          <Link className="ps-btn ps-btn--gold ps-btn--sm lx-order-btn" href={`/menu/${product.slug}`}>Order now</Link>
+
+        {product.description && <p>{product.description}</p>}
+
+        {soldOut ? (
+          <span className="pk-ref-dish-order">Sold Out</span>
+        ) : (
+          <Link className="pk-ref-dish-order" href={`/menu/${product.slug}`}>
+            Order Now <ArrowRight size={16} aria-hidden="true" />
+          </Link>
         )}
       </div>
     </Tilt3DCard>

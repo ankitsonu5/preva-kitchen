@@ -537,12 +537,12 @@ export default function Footer() {
                     8:00 pm - 1:00 am
                   </div>
                 </li>
-                <li>
-                  <span className="icon-gold"><SvgIcon name="clock" size={16} /></span>
-                  <div>
-                    <strong>Sunday:</strong><br />
-                    Delivery not currently scheduled
-                  </div> 
+                <li className="footer-hours-sunday">
+                  <div className="footer-hours-sunday-label">
+                    <span className="icon-gold"><SvgIcon name="clock" size={16} /></span>
+                    <strong>Sunday:</strong>
+                  </div>
+                  <span className="footer-hours-description">Delivery not currently scheduled</span>
                 </li>
                 
                 

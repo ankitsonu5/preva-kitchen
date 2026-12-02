@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import SvgIcon from './SvgIcon';
 import MenuSelectionModal from './MenuSelectionModal';
@@ -47,6 +47,7 @@ export default function Header() {
   const [isOpen, setIsOpen] = useState(false);
   const [isSelectionModalOpen, setIsSelectionModalOpen] = useState(false);
   const [settings, setSettings] = useState(ORIGINAL_HEADER_SETTINGS);
+  const menuToggleRef = useRef(null);
 
   useEffect(() => {
     window.openOurSelectionModal = () => setIsSelectionModalOpen(true);
@@ -67,8 +68,25 @@ export default function Header() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key !== 'Escape') return;
+      setIsOpen(false);
+      menuToggleRef.current?.focus();
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen]);
+
+  useEffect(() => {
+    setIsOpen(false);
+  }, [pathname]);
+
   const handleToggle = () => {
-    setIsOpen(!isOpen);
+    setIsOpen((open) => !open);
   };
 
   const handleLinkClick = () => {
@@ -265,14 +283,16 @@ export default function Header() {
           </nav>
 
           <button
+            ref={menuToggleRef}
             className="menu-toggle"
             aria-controls="primary-menu"
-            aria-expanded={isOpen ? "true" : "false"}
+            aria-expanded={isOpen}
+            aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
             type="button"
             onClick={handleToggle}
           >
             <span className="menu-icon"></span>
-            <span className="screen-reader-text">Menu</span>
+            <span className="screen-reader-text">{isOpen ? 'Close menu' : 'Open menu'}</span>
           </button>
         </div>
       </header>

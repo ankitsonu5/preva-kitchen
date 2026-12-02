@@ -125,9 +125,9 @@ export default function Home({ menuProducts = [], menuCategories = [], cmsPage =
   const [activeHeroSlide, setActiveHeroSlide] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
   const heroVideoRef = useRef(null);
-  // The 1080p hero video is the main mobile LCP cost, so phones (like Data
-  // Saver / slow-connection visitors) get the poster still instead of the video.
-  const skipVideo = saveData || isMobile;
+  // Keep the poster on Data Saver / slow connections, but let muted inline
+  // playback run on regular mobile connections too.
+  const skipVideo = saveData;
   // The video and the off-screen slide photos only start downloading once the
   // page has finished loading, so they never compete with the poster (LCP).
   const [heroAssetsReady, setHeroAssetsReady] = useState(false);
